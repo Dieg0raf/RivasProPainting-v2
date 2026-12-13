@@ -5,6 +5,7 @@ export const navItems = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
   { href: "/our-work", label: "Our work" },
+  { href: "/about", label: "About Us" },
   { href: "/service-areas", label: "Service areas" },
 ];
 
