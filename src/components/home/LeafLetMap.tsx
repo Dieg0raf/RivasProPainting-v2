@@ -1,4 +1,5 @@
 "use client";
+import { prefersReducedMotion } from "../shared/motion";
 import { useEffect, useRef, useState } from "react";
 import type { Map as LeafletMapInstance, LayerGroup } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -96,11 +97,19 @@ export default function LeafletMap({
       if (cancelled || !mapRef.current || mapInstanceRef.current) return;
       leafletRef.current = L;
 
+      const reduceMotion = prefersReducedMotion();
+      // On touch screens one finger scrolls the page; pinch still zooms and pans the map.
+      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
       const map = L.map(mapRef.current, {
         center: [37.9066, -122.0614],
         zoom: 8,
         zoomControl: false,
-        dragging: interactive,
+        zoomAnimation: !reduceMotion,
+        fadeAnimation: !reduceMotion,
+        markerZoomAnimation: !reduceMotion,
+        inertia: !reduceMotion,
+        dragging: interactive && !coarsePointer,
         touchZoom: interactive,
         scrollWheelZoom: false,
         doubleClickZoom: interactive,
@@ -155,11 +164,12 @@ export default function LeafletMap({
     lastSelectedRef.current = selectedCity;
 
     const selected = cities.find((c) => c.name === selectedCity);
+    const animate = !prefersReducedMotion();
     if (selected) {
-      map.flyTo([selected.lat, selected.lng], CITY_ZOOM, { duration: 0.8 });
+      map.flyTo([selected.lat, selected.lng], CITY_ZOOM, { animate, duration: 0.8 });
     } else {
       const bounds = L.latLngBounds(cities.map((c) => [c.lat, c.lng]));
-      map.flyToBounds(bounds, { padding: [24, 24], duration: 0.8 });
+      map.flyToBounds(bounds, { padding: [24, 24], animate, duration: 0.8 });
     }
   }, [ready, selectedCity, cities]);
 
@@ -168,6 +178,17 @@ export default function LeafletMap({
     const L = leafletRef.current;
     const layer = markersRef.current;
     if (!ready || !L || !layer || !cities) return;
+
+    // Redrawing replaces every pin, so remember which one had keyboard focus.
+    const active = document.activeElement;
+    const focusedCity =
+      active instanceof HTMLElement &&
+      active.classList.contains("leaflet-marker-icon") &&
+      mapRef.current?.contains(active)
+        ? active.title
+        : null;
+    let refocused = false;
+
     layer.clearLayers();
 
     const showAll = zoom >= SHOW_ALL_ZOOM || !featuredCities;
@@ -193,7 +214,7 @@ export default function LeafletMap({
             iconAnchor: [7, 7],
           });
 
-      L.marker([city.lat, city.lng], {
+      const marker = L.marker([city.lat, city.lng], {
         icon,
         title: city.name,
         alt: city.name,
@@ -203,7 +224,25 @@ export default function LeafletMap({
       })
         .on("click", () => onSelectRef.current?.(city.name))
         .addTo(layer);
+
+      // Leaflet only answers Enter (on keypress). Handle Enter and Space here; preventing
+      // keydown also stops that keypress, so a pin never selects twice.
+      const pin = marker.getElement();
+      pin?.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        onSelectRef.current?.(city.name);
+      });
+      if (pin && city.name === focusedCity) {
+        pin.focus({ preventScroll: true });
+        refocused = true;
+      }
     });
+
+    // The focused pin is hidden at this zoom: keep focus on the map, not the page.
+    if (focusedCity && !refocused) {
+      mapRef.current?.focus({ preventScroll: true });
+    }
   }, [ready, zoom, cities, selectedCity, highlightedCity, featuredCities]);
 
   return (
