@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Photo } from "./photos";
-import { prefersReducedMotion } from "./motion";
+import { prefersReducedMotion } from "../shared/motion";
 
 interface PhotoThumbsProps {
   photos: Photo[];

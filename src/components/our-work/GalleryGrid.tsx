@@ -3,22 +3,19 @@ import { Photo } from "./photos";
 
 interface GalleryGridProps {
   photos: Photo[];
-  onOpen: (index: number) => void;
-  tileRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;
+  onOpen: (index: number, preview?: string) => void;
 }
 
-export default function GalleryGrid({ photos, onOpen, tileRefs }: GalleryGridProps) {
+export default function GalleryGrid({ photos, onOpen }: GalleryGridProps) {
   return (
     <ul className="grid grid-cols-2 gap-x-3 gap-y-[18px] md:grid-cols-3 md:gap-x-4 md:gap-y-6">
       {photos.map((photo, i) => (
         <li key={photo.id} className="min-w-0">
           <button
             type="button"
-            ref={(el) => {
-              tileRefs.current[i] = el;
-            }}
-            onClick={() => onOpen(i)}
-            className="group block w-full text-left"
+            aria-haspopup="dialog"
+            onClick={(event) => onOpen(i, event.currentTarget.querySelector("img")?.currentSrc)}
+            className="group block w-full scroll-my-24 text-left lg:scroll-my-28"
           >
             <span className="relative block h-[143px] overflow-hidden md:h-[211px]">
               <Image
@@ -26,7 +23,7 @@ export default function GalleryGrid({ photos, onOpen, tileRefs }: GalleryGridPro
                 alt=""
                 fill
                 sizes="(max-width: 768px) 50vw, 33vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                className="object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-[1.045]"
               />
             </span>
             <span className="mt-[11px] block text-sm font-semibold group-hover:underline group-hover:underline-offset-4 md:text-lg">

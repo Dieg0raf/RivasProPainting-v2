@@ -2,13 +2,13 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { Photo } from "./photos";
-import { prefersReducedMotion } from "./motion";
+import { prefersReducedMotion } from "../shared/motion";
 
 interface PhotoRailProps {
   photos: Photo[];
   index: number;
   onIndexChange: (index: number) => void;
-  onOpenFull: (index: number) => void;
+  onOpenFull: (index: number, preview?: string) => void;
   compact?: boolean;
 }
 
@@ -104,7 +104,9 @@ export default function PhotoRail({
             <button
               type="button"
               tabIndex={i === index ? 0 : -1}
-              onClick={() => onOpenFull(i)}
+              data-photo-id={photo.id}
+              aria-haspopup="dialog"
+              onClick={(event) => onOpenFull(i, event.currentTarget.querySelector("img")?.currentSrc)}
               aria-label={`View full photo: ${photo.title}`}
               className="group block w-full focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-primary-red"
             >

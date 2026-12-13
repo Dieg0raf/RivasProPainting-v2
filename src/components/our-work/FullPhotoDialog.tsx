@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "../shared/motion";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FocusTrap } from "focus-trap-react";
 import { Photo } from "./photos";
@@ -11,6 +12,9 @@ interface FullPhotoDialogProps {
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
+  preview?: string;
+  /** Element to focus when the dialog closes; defaults to the opener. */
+  returnFocus?: (opener: HTMLElement | SVGElement) => HTMLElement | SVGElement;
 }
 
 const SWIPE_DISTANCE = 45;
@@ -25,15 +29,37 @@ export default function FullPhotoDialog({
   onPrev,
   onNext,
   onClose,
+  preview,
+  returnFocus,
 }: FullPhotoDialogProps) {
   const photo = photos[index];
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
+  const dialog = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+  const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    const node = dialog.current;
+    if (node) node.style.pointerEvents = "none";
+    if (!node || prefersReducedMotion() || !node.animate) {
+      onClose();
+      return;
+    }
+    const fade = node.animate([{ opacity: 0 }], {
+      duration: 150,
+      easing: "ease-out",
+      fill: "forwards",
+    });
+    fade.finished.then(onClose, onClose);
+  }, [onClose]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (closing.current) return;
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        close();
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         onNext();
@@ -44,13 +70,18 @@ export default function FullPhotoDialog({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, onNext, onPrev]);
+  }, [close, onNext, onPrev]);
 
   useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const { style } = document.body;
+    const previous = { overflow: style.overflow, paddingRight: style.paddingRight };
+    // Keep the page from shifting sideways when its scrollbar disappears.
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbar > 0) style.paddingRight = `${scrollbar}px`;
+    style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = previous;
+      style.overflow = previous.overflow;
+      style.paddingRight = previous.paddingRight;
     };
   }, []);
 
@@ -64,7 +95,7 @@ export default function FullPhotoDialog({
   const handleTouchEnd = (e: React.TouchEvent) => {
     const start = touchStart.current;
     touchStart.current = null;
-    if (!start) return;
+    if (!start || closing.current) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
@@ -82,16 +113,19 @@ export default function FullPhotoDialog({
         escapeDeactivates: false,
         allowOutsideClick: true,
         returnFocusOnDeactivate: true,
+        setReturnFocus: returnFocus,
+        preventScroll: true,
       }}
     >
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={`Full photo: ${photo.title}`}
-        className="fixed inset-0 z-[100] flex flex-col bg-[#06182e] p-3 font-[Arial,Helvetica,sans-serif] text-white md:p-5"
+        className="photo-dialog fixed inset-0 z-[100] flex flex-col bg-[#06182e] p-3 font-[Arial,Helvetica,sans-serif] text-white md:p-5"
       >
         <div className="flex items-center justify-between gap-3">
-          <button type="button" onClick={onClose} className={controlButton}>
+          <button type="button" onClick={close} className={controlButton}>
             <span aria-hidden="true">×</span> Close
           </button>
           <p aria-live="polite" aria-atomic="true" className="px-3 text-sm md:text-base">
@@ -101,7 +135,8 @@ export default function FullPhotoDialog({
         </div>
 
         <div
-          className="relative min-h-0 flex-1 touch-pan-y"
+          className="photo-frame relative min-h-0 flex-1 touch-pan-y bg-contain bg-center bg-no-repeat"
+          style={preview ? { backgroundImage: `url("${preview}")` } : undefined}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
