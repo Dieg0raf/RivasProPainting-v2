@@ -1,115 +1,84 @@
 "use client";
-import { useState, useEffect } from "react";
-import { Phone } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { HeaderDesktopButtons, HeaderMobileButtons } from "./HeaderButtons";
+import DesktopNav from "./DesktopNav";
+import MobileMenu from "./MobileMenu";
+import { PHONE_DISPLAY, PHONE_HREF } from "./utils";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const pathname = usePathname();
 
-  // Control header visibility on scroll
+  // Close the phone menu whenever the route changes.
   useEffect(() => {
-    const controlHeader = () => {
-      const currentScrollY = window.scrollY;
+    setIsMenuOpen(false);
+  }, [pathname]);
 
-      if (currentScrollY < 100) {
-        setIsVisible(true);
-        setLastScrollY(currentScrollY);
-        return;
-      }
-
-      if (currentScrollY > lastScrollY) {
-        setIsVisible(false);
-      } else {
-        setIsVisible(true);
-      }
-
-      setLastScrollY(currentScrollY);
+  // Escape closes the menu, and the page behind it stops scrolling.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
     };
-
-    window.addEventListener("scroll", controlHeader);
-    return () => window.removeEventListener("scroll", controlHeader);
-  }, [lastScrollY]);
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen]);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 bg-primary-blue border-b border-gray-700 backdrop-blur-sm z-50 transition-transform duration-300 ${
-        isVisible ? "translate-y-0" : "-translate-y-full"
-      }`}
-    >
-      {/* Call Now Banner */}
-      <div className="bg-primary-red w-full text-white">
-        <div className="max-w-6xl mx-auto px-4">
-          <a
-            href="tel:925-768-3639"
-            className="flex items-center justify-center gap-2 py-1.5 hover:bg-red-700 transition-colors group"
-            aria-label="Call us now at 925-768-3639"
-          >
-            <Phone className="w-4 h-4 group-hover:scale-110 transition-transform" />
-            <span className="text-sm font-medium hidden sm:inline">
-              Call Us Now:
-            </span>
-            <span className="text-sm font-bold">925-768-3639</span>
-            <span className="text-sm font-semibold ml-4 ">
-              Se habla español
-            </span>
-          </a>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-[#e3e7ed] bg-white text-primary-blue">
+      <div className="mx-auto flex h-[73px] max-w-[1480px] items-center justify-between gap-3 px-[18px] lg:h-[90px] lg:gap-[26px] lg:px-[42px]">
+        <Link href="/" aria-label="Rivas Pro Painting Inc. home" className="shrink-0">
+          <Image
+            src="/images/portfolio/logo.jpg"
+            alt="Rivas Pro Painting Inc."
+            width={1000}
+            height={779}
+            priority
+            className="h-auto w-[69px] lg:w-[82px]"
+            sizes="82px"
+          />
+        </Link>
+
+        <DesktopNav pathname={pathname} />
+
+        <a
+          href={PHONE_HREF}
+          className="ml-auto font-bold tracking-[-0.35px] hover:underline hover:underline-offset-4 lg:ml-0"
+        >
+          {PHONE_DISPLAY}
+        </a>
+
+        <Link href="/quote" className="btn-quote hidden lg:inline-block">
+          Get a free quote
+        </Link>
+
+        <button
+          type="button"
+          className="rounded px-2 py-2 font-semibold hover:underline hover:underline-offset-4 lg:hidden"
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? "Close" : "Menu"}
+        </button>
       </div>
-      <nav className="max-w-6xl mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <div className="flex-shrink-0 relative">
-            <Link href={"/"}>
-              <Image
-                src={"/icons/RivasProPaintingLogo.svg"}
-                alt="Rivas Pro Painting Logo"
-                width={80}
-                height={80}
-                layout="fixed"
-              />
-            </Link>
-          </div>
-          {/* Navigation Links */}
-          <div className="hidden lg:block">
-            <HeaderDesktopButtons />
-          </div>
-          {/* Mobile menu button */}
-          <div className="lg:hidden">
-            <button
-              onClick={toggleMenu}
-              className="text-gray-200 hover:text-white focus:outline-none"
-            >
-              <svg
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-        {/* Mobile menu dropdown */}
-        {isMenuOpen && (
-          <div className="lg:hidden">
-            <HeaderMobileButtons toggleMenu={toggleMenu} />
-          </div>
-        )}
-      </nav>
+
+      {isMenuOpen && (
+        <MobileMenu pathname={pathname} onNavigate={() => setIsMenuOpen(false)} />
+      )}
     </header>
   );
 };

@@ -6,6 +6,12 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+:root {
+  --navy: #051f45;
+  --red: #dc3545;
+  --red-hover: #bc2233;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -67,6 +73,80 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    background: #ffffff;
+    color: var(--navy);
+    font-family: Arial, Helvetica, sans-serif;
+  }
+}
+
+@layer components {
+  /* Primary call to action: red, white text. */
+  .btn-quote {
+    display: inline-block;
+    border-radius: 4px;
+    background: var(--red);
+    padding: 15px 16px;
+    color: #ffffff;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition: background-color 0.15s;
+  }
+  .btn-quote:hover {
+    background: var(--red-hover);
+  }
+  @media (min-width: 640px) {
+    .btn-quote {
+      padding: 17px 22px;
+    }
+  }
+
+  /* Small uppercase label with a red bar before it. */
+  .eyebrow {
+    font: bold 11px/1.3 Arial, Helvetica, sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 32px;
+    height: 4px;
+    margin-right: 12px;
+    background: var(--red);
+    vertical-align: middle;
+  }
+  @media (min-width: 640px) {
+    .eyebrow {
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+  }
+
+  /* Desktop header links: red underline on hover and on the current page. */
+  .nav-link {
+    position: relative;
+    padding: 12px 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.25px;
+  }
+  .nav-link:is(.is-active, :hover)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 3px;
+    background: var(--red);
+  }
+
+  .hero-overlay {
+    background: linear-gradient(0deg, #031936, #031936a0 45%, transparent 85%);
+  }
+  @media (min-width: 640px) {
+    .hero-overlay {
+      background: linear-gradient(90deg, #031936f7, #031936a6 42%, transparent 80%);
+    }
   }
 }

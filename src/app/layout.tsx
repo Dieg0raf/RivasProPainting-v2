@@ -1,23 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Header from "../components/header/Header";
-import Footer from "../components/shared/Footer";
-import { ModalProvider } from "@/context/ModalContext";
+import Header from "@/components/header/Header";
+import Footer from "@/components/shared/Footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Rivas Pro Painting",
-  description: "Rivas Pro Painting is a painting company in the Bay Area.",
+  title: "Rivas Pro Painting Inc. | East Bay painters",
+  description:
+    "Rivas Pro Painting Inc. is an Antioch-based painting company serving the East Bay and Bay Area.",
   icons: {
     icon: "/icons/RivasProPaintingLogo.svg",
   },
@@ -30,14 +19,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased pt-20 min-h-screen  bg-gray-50`}
-      >
-        <ModalProvider>
-          <Header />
-          {children}
-          <Footer />
-        </ModalProvider>
+      <body className="flex min-h-screen flex-col bg-white text-primary-blue antialiased">
+        <Header />
+        <main className="flex flex-1 flex-col">{children}</main>
+        <Footer />
       </body>
     </html>
   );
