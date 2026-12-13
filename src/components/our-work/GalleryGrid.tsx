@@ -1,54 +1,41 @@
 import Image from "next/image";
-import { GalleryImage } from "./utils";
+import { Photo } from "./photos";
 
 interface GalleryGridProps {
-  images: GalleryImage[];
-  category: string;
-  handleImageClick: (image: GalleryImage) => void;
-  handleKeyPress: (
-    e: React.KeyboardEvent<HTMLDivElement>,
-    image: GalleryImage
-  ) => void;
-  loadedImages: number;
+  photos: Photo[];
+  onOpen: (index: number) => void;
+  tileRefs: React.MutableRefObject<(HTMLButtonElement | null)[]>;
 }
 
-export default function GalleryGrid({
-  images,
-  category,
-  handleImageClick,
-  handleKeyPress,
-  loadedImages,
-}: GalleryGridProps) {
+export default function GalleryGrid({ photos, onOpen, tileRefs }: GalleryGridProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-      {images.slice(0, loadedImages).map((image) => (
-        <div
-          key={image.id}
-          className="group relative overflow-hidden rounded-lg shadow-lg transition-transform duration-300 hover:scale-105"
-          onClick={() => handleImageClick(image)}
-          onKeyDown={(e) => handleKeyPress(e, image)}
-          tabIndex={0}
-          role="button"
-          aria-label={`View ${category} image`}
-        >
-          <div className="relative aspect-w-3 aspect-h-2">
-            <Image
-              src={image.imageUrl}
-              alt={"Gallery image"}
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              fill
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-              <h3 className="absolute bottom-0 left-0 right-0 p-4 text-white text-lg font-semibold">
-                {/* TODO: add location of image into image metadata */}
-                {category} Image
-              </h3>
-            </div>
-          </div>
-        </div>
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-[18px] md:grid-cols-3 md:gap-x-4 md:gap-y-6">
+      {photos.map((photo, i) => (
+        <li key={photo.id} className="min-w-0">
+          <button
+            type="button"
+            ref={(el) => {
+              tileRefs.current[i] = el;
+            }}
+            onClick={() => onOpen(i)}
+            className="group block w-full text-left"
+          >
+            <span className="relative block h-[143px] overflow-hidden md:h-[211px]">
+              <Image
+                src={photo.src}
+                alt=""
+                fill
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+              />
+            </span>
+            <span className="mt-[11px] block text-sm font-semibold group-hover:underline group-hover:underline-offset-4 md:text-lg">
+              {photo.title}
+            </span>
+            <span className="sr-only">, {photo.category.toLowerCase()}. Open in photo viewer</span>
+          </button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

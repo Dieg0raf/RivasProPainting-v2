@@ -1,17 +1,24 @@
-import LandingSection from "@/components/shared/Landing";
-import { galleryImages } from "@/components/our-work/utils";
+import type { Metadata } from "next";
 import Gallery from "@/components/our-work/Gallery";
 
-export default function OurWork() {
+export const metadata: Metadata = {
+  title: "Our Work | Rivas Pro Painting",
+  description:
+    "Interior and exterior painting projects by Rivas Pro Painting across the Bay Area.",
+};
+
+export default async function OurWork({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string | string[] }>;
+}) {
+  const { category } = await searchParams;
+  const initialFilter = category === "interior" ? "Interior"
+    : category === "exterior" ? "Exterior" : "All photos";
+
   return (
-    <>
-      <LandingSection
-        backgroundPath="/images/background-image-2.jpg"
-        headlineText="Bringing Color to Life"
-        landingText="Step into our gallery and see how we bring color to life. From vibrant exteriors to elegant interiors, our work is a celebration of color and design."
-      />
-      <Gallery category="Exterior" imageProps={galleryImages.images.exterior} />
-      <Gallery category="Interior" imageProps={galleryImages.images.interior} />
-    </>
+    <div className="bg-white">
+      <Gallery key={initialFilter} initialFilter={initialFilter} />
+    </div>
   );
 }
