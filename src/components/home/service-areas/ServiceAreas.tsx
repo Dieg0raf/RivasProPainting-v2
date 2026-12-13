@@ -15,7 +15,7 @@ export default function ServiceAreas() {
           lineColor="red-600"
         />
         <p className="text-center text-gray-600 max-w-2xl mx-auto">
-          Rivas Pro Painting serving the East Bay and surrounding areas
+          Based in the East Bay, serving the entire Bay Area
         </p>
 
         {/* Map and Cities Container */}

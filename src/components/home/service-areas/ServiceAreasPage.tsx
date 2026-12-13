@@ -8,8 +8,8 @@ export default function ServiceAreasPage() {
         Painting across the Bay&nbsp;Area
       </h1>
       <p className="mb-5 text-base leading-normal text-[#495e73] md:mb-7 md:text-xl">
-        Based in Antioch, we serve the entire East Bay and the rest of the Bay
-        Area: {allCities.length} cities and communities across {regions.length}{" "}
+        Based in the East Bay, we serve the entire Bay Area:{" "}
+        {allCities.length} cities and communities across {regions.length}{" "}
         regions.
       </p>
       <ServiceAreasExplorer />

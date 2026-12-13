@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Rivas Pro Painting Inc. | East Bay painters",
   description:
-    "Rivas Pro Painting Inc. is an Antioch-based painting company serving the East Bay and Bay Area.",
+    "Rivas Pro Painting Inc. is a painting company based in the East Bay, serving the entire Bay Area.",
   icons: {
     icon: "/icons/RivasProPaintingLogo.svg",
   },

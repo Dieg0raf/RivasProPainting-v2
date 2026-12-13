@@ -33,7 +33,7 @@ export default function MobileMenu({ pathname, onNavigate }: MobileMenuProps) {
         })}
       </nav>
       <p className="mb-[22px] mt-[14px] leading-normal">
-        Serving the entire East Bay and Bay Area
+        Based in the East Bay, serving the entire Bay Area
         <br />
         Mon–Fri, 8 am–5 pm
         <br />
