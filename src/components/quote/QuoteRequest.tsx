@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "../shared/motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formSchema } from "@/components/shared/utils";
@@ -43,13 +44,23 @@ export default function QuoteRequest() {
   const services = watch("services");
 
   // Move focus to the new step's heading so keyboard and screen reader users follow along.
-  useEffect(() => {
+  // Layout effect: the step change lands after an awaited validation, so a passive effect
+  // could paint the new step at full opacity for a frame before the animation starts.
+  useLayoutEffect(() => {
     if (shownStep.current === step) return;
     shownStep.current = step;
+    const content = paneRef.current?.querySelector<HTMLElement>("[data-step]");
+    if (content && !prefersReducedMotion()) {
+      content.animate?.(
+        [{ opacity: 0.4, transform: `translateX(${step === 2 ? 9 : -9}px)` },
+         { opacity: 1, transform: "none" }],
+        { duration: 210, easing: "ease-out" }
+      );
+    }
     const heading = paneRef.current?.querySelector<HTMLElement>("h2");
     heading?.setAttribute("tabindex", "-1");
     heading?.focus({ preventScroll: true });
-    paneRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    paneRef.current?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [step]);
 
   const toggleService = (id: string) => {
@@ -77,7 +88,7 @@ export default function QuoteRequest() {
         return;
       }
       setSent(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     } catch (error) {
       console.error(error);
       setSubmitError(SUBMIT_ERROR);
@@ -94,26 +105,28 @@ export default function QuoteRequest() {
         className="scroll-mt-24 px-[18px] py-6 md:self-center md:px-[52px] md:py-[46px]"
       >
         <StepIndicator step={step} />
-        {step === 1 ? (
-          <ServiceStep
-            selected={services}
-            onToggle={toggleService}
-            error={errors.services?.message}
-            onContinue={goToContact}
-          />
-        ) : (
-          <ContactStep
-            register={register}
-            errors={errors}
-            isSubmitting={isSubmitting}
-            submitError={submitError}
-            onBack={() => {
-              setSubmitError(null);
-              setStep(1);
-            }}
-            onSubmit={handleSubmit(onSubmit)}
-          />
-        )}
+        <div data-step={step}>
+          {step === 1 ? (
+            <ServiceStep
+              selected={services}
+              onToggle={toggleService}
+              error={errors.services?.message}
+              onContinue={goToContact}
+            />
+          ) : (
+            <ContactStep
+              register={register}
+              errors={errors}
+              isSubmitting={isSubmitting}
+              submitError={submitError}
+              onBack={() => {
+                setSubmitError(null);
+                setStep(1);
+              }}
+              onSubmit={handleSubmit(onSubmit)}
+            />
+          )}
+        </div>
       </div>
     </div>
   );
