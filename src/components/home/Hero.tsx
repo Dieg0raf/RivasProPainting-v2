@@ -16,7 +16,7 @@ export default function Hero() {
         <div className="hero-overlay absolute inset-0" />
       </div>
 
-      <div className="absolute inset-0 mx-auto flex max-w-[1480px] flex-col justify-end px-5 pb-8 sm:justify-center sm:px-11 sm:pb-0">
+      <div className="hero-copy absolute inset-0 mx-auto flex max-w-[1480px] flex-col justify-end px-5 pb-8 sm:justify-center sm:px-11 sm:pb-0">
         <p className="eyebrow">Rivas Pro Painting Inc. · Bay Area</p>
         <h1 className="mb-[27px] mt-5 text-[49px] font-bold leading-[0.97] tracking-[-3px] sm:mb-[38px] sm:mt-7 sm:text-[72px] lg:text-[85px] lg:tracking-[-5px]">
           East Bay

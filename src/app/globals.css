@@ -150,3 +150,41 @@ body {
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy {
+    animation: hero-enter 210ms ease-out;
+  }
+
+  .photo-dialog {
+    animation: photo-fade 180ms ease-out;
+  }
+
+  .photo-frame {
+    animation: photo-expand 210ms ease-out;
+  }
+
+  .btn-quote,
+  a.bg-primary-red,
+  button.bg-primary-red {
+    transition: background-color 150ms, transform 100ms;
+  }
+
+  .btn-quote:active,
+  a.bg-primary-red:active,
+  button.bg-primary-red:enabled:active {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes hero-enter {
+  from { opacity: 0.35; transform: translateY(8px); }
+}
+
+@keyframes photo-fade {
+  from { opacity: 0; }
+}
+
+@keyframes photo-expand {
+  from { transform: scale(0.976); }
+}
